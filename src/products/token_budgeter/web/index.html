@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token budgeter</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="budgeter.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <a class="home" href="/" aria-label="All products">◂</a><strong>Token budgeter</strong>
+  <nav aria-label="Main"><a href="#logs">Logs</a><a href="#prices">Prices</a></nav>
+  <div class="who" id="who"></div>
+</header>
+<p id="message" role="status" aria-live="polite"></p>
+<main id="logs-view" class="page" hidden>
+  <h1>Where does the AI budget go?</h1>
+  <p>Upload the usage log of your own AI features. Only totals are kept, not the single calls.</p>
+  <div class="row">
+    <label class="file">Usage log, .jsonl or .csv, up to 5 MB <input id="file" type="file" accept=".jsonl,.ndjson,.csv"></label>
+    <button id="sample" type="button">Use an example log</button>
+  </div>
+  <details>
+    <summary>What the file needs</summary>
+    <p>One row for each model call, with <code>ts</code> (such as 2026-12-01T09:30:00Z), <code>model</code>, <code>input_tokens</code> (without cached tokens) and <code>output_tokens</code>.</p>
+    <p>Add <code>feature</code> to see the cost of each feature. Add <code>prefix_id</code> and <code>prefix_tokens</code>, the name and size of the shared start of a prompt, to see what a cache would save. <code>cache_read_input_tokens</code> and <code>cache_creation_input_tokens</code> are counted too.</p>
+  </details>
+  <div class="scroll"><table><thead><tr><th scope="col">Log</th><th scope="col">Calls</th><th scope="col">Known cost</th><th scope="col">Added</th></tr></thead><tbody id="log-list"></tbody></table></div>
+  <div class="row"><button id="older" type="button" hidden>Show older</button></div>
+</main>
+<main id="log-view" class="page wide" hidden></main>
+<main id="prices-view" class="page wide" hidden>
+  <h1>Prices</h1>
+  <p id="checked"></p>
+  <div class="scroll"><table><thead><tr><th scope="col">Model</th><th scope="col">Input</th><th scope="col">Output</th><th scope="col">Cache read</th><th scope="col">Cache write</th><th scope="col">Prompts up to</th><th scope="col"><span class="hide">Actions</span></th></tr></thead><tbody id="price-list"></tbody></table></div>
+  <form id="price-form" class="stack block">
+    <h2 id="price-title">Add a model</h2>
+    <p class="soft">US dollars per million tokens. Leave a price blank if you do not know it: those calls are listed, never counted as free.</p>
+    <div class="fields">
+      <label>Model name, as in your log <input name="model" maxlength="200" required></label>
+      <label>Input <input name="input" type="number" min="0" max="1000000" step="any"></label>
+      <label>Output <input name="output" type="number" min="0" max="1000000" step="any"></label>
+      <label>Cache read <input name="cache_read" type="number" min="0" max="1000000" step="any"></label>
+      <label>Cache write, times the input price <input name="cache_write_5m_multiplier" type="number" min="0" max="100" step="any"></label>
+      <label>Largest prompt for these prices, in tokens <input name="max_prompt_tokens" type="number" min="1" step="1"></label>
+      <label>Smallest part that can be cached, in tokens <input name="min_cacheable_tokens" type="number" min="1" step="1"></label>
+    </div>
+    <div class="row"><button class="main">Save price</button><button type="reset">Clear</button></div>
+  </form>
+</main>
+</body>
+</html>
